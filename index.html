@@ -9,7 +9,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       font-family: 'Mali', cursive, sans-serif;
       margin: 0;
@@ -31,24 +34,37 @@
     }
     .float-item {
       position: fixed;
-      top: -40px;
+      top: -48px;
       animation: fall linear infinite;
-      opacity: 0.85;
+      opacity: 0.88;
+      user-select: none;
     }
     @keyframes fall {
-      0% { transform: translateY(-40px) rotate(0deg); }
-      100% { transform: translateY(110vh) rotate(360deg); }
+      0% {
+        transform: translateY(-48px) rotate(0deg);
+      }
+      100% {
+        transform: translateY(112vh) rotate(360deg);
+      }
     }
-    .stage { display: none; position: relative; z-index: 1; width: 100%; max-width: 460px; }
-    .stage.active { display: block; }
+    .stage {
+      display: none;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+    }
+    .stage.active {
+      display: block;
+    }
     .glass-card {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border: 2px solid #ffc2d4;
       border-radius: 28px;
       padding: 28px 22px;
       text-align: center;
-      box-shadow: 0 14px 36px rgba(255, 77, 141, 0.16);
+      box-shadow: 0 14px 36px rgba(255, 77, 141, 0.18);
     }
     .badge {
       display: inline-block;
@@ -70,7 +86,9 @@
       box-shadow: 0 8px 20px rgba(255, 46, 116, 0.3);
       transition: transform 0.15s ease;
     }
-    .btn-primary:active { transform: scale(0.96); }
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
     .heart-ascii {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 13px;
@@ -113,7 +131,7 @@
   </style>
 </head>
 <body>
-  <div id="floatingBg" class="floating-bg"></div>
+  <div id="floatingBg" class="floating-bg" aria-hidden="true"></div>
 
   <!-- Stage 0: Landing -->
   <section id="stage-landing" class="stage active">
@@ -180,15 +198,15 @@
 
   <script>
     const floatingBg = document.getElementById('floatingBg');
-    const icons = ['💖', '💝', '💕', '✨', '❄️', '🎄', '🎁', '🤍', '⭐'];
+    const icons = ['💖', '💝', '💕', '💗', '❄️', '🎄', '🎁', '🤍', '⭐'];
     if (floatingBg) {
-      for (let i = 0; i < 22; i++) {
+      for (let i = 0; i < 28; i++) {
         const el = document.createElement('span');
         el.className = 'float-item';
         el.textContent = icons[i % icons.length];
-        el.style.left = (Math.random() * 100) + '%';
-        el.style.animationDuration = (8 + Math.random() * 8) + 's';
-        el.style.animationDelay = (-Math.random() * 10) + 's';
+        el.style.left = (Math.random() * 96) + '%';
+        el.style.animationDuration = (7 + Math.random() * 8) + 's';
+        el.style.animationDelay = (-Math.random() * 12) + 's';
         el.style.fontSize = (16 + Math.random() * 14) + 'px';
         floatingBg.appendChild(el);
       }
@@ -250,4 +268,44 @@
     function handleNo() {
       noClicks++;
       const yesBtn = document.getElementById('yesBtn');
-      const noBtn = document.getElementById('
+      const noBtn = document.getElementById('noBtn');
+      const hint = document.getElementById('statusHint');
+
+      const yesScale = 1 + noClicks * 0.25;
+      const noScale = Math.max(0, 1 - noClicks * 0.28);
+
+      if (yesBtn) {
+        yesBtn.style.transform = `scale(${yesScale})`;
+        yesBtn.style.fontSize = `${16 + noClicks * 3}px`;
+      }
+      if (noBtn) {
+        if (noClicks >= 4 || noScale <= 0.15) {
+          noBtn.style.display = 'none';
+        } else {
+          noBtn.style.transform = `scale(${noScale})`;
+          noBtn.style.opacity = String(Math.max(0.2, 1 - noClicks * 0.25));
+        }
+      }
+      const hints = [
+        'ลองคิดดูอีกทีน้า 🥺',
+        'ปุ่ม "เป็น" เริ่มใหญ่ขึ้นแล้วนะ 👀',
+        'จะไม่เป็นจริงๆ หรอ เหลืออีกนิดเดียว 💕',
+        'งั้นคำตอบมีแค่อย่างเดียวแล้วนะ 🥰'
+      ];
+      if (hint) hint.textContent = hints[Math.min(noClicks - 1, hints.length - 1)];
+    }
+
+    function handleYes() {
+      const card = document.getElementById('letterCard');
+      if (!card) return;
+      card.innerHTML = `
+        <div class="badge">🎉 Merry Christmas!</div>
+        <h2 class="text-2xl font-bold text-[#ff4d8d] mt-3 mb-2">เย้! เป็นแฟนกันแล้วนะ 🎄💕</h2>
+        <p class="text-sm sm:text-base text-[#6d4c5b]">
+          ขอบคุณที่เข้ามาอยู่ในวันคริสต์มาสปีนี้และทุกๆ วันเลยนะ 💖
+        </p>
+      `;
+    }
+  </script>
+</body>
+</html>
