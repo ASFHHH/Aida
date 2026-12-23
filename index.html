@@ -511,4 +511,177 @@
                         ไม่เป็น
                     </button>
                 </div>
-       
+           </div>
+  </div>
+
+  <!-- Stage 1: Scrambling Heart Intro -->
+  <section id="stage-intro" class="stage active">
+    <div class="glass-card">
+      <div class="badge">🎄 Christmas Gift Loading...</div>
+      <pre id="heartCanvas" class="heart-ascii" aria-label="Animated ASCII heart"></pre>
+      <p id="introHint" class="text-sm text-[#8a5a6e] mt-3">กำลังเรียงหัวใจให้เสร็จ...</p>
+      <button id="toApologyBtn" class="btn-primary mt-4 hidden" onclick="goToStage('stage-apology')">
+        ไปต่อกันเลย 💕
+      </button>
+    </div>
+  </section>
+
+  <!-- Stage 2: Apology Card -->
+  <section id="stage-apology" class="stage">
+    <div class="glass-card">
+      <div class="badge">❄️ ข้อความจากใจ</div>
+      <h2 class="text-xl font-bold text-[#ff4d8d] mt-3 mb-2">ขอโทษนะคนดี 🥺</h2>
+      <p class="text-sm sm:text-base text-[#6d4c5b] leading-relaxed mb-5">
+        ที่ผ่านมาถ้าทำให้ไม่สบายใจหรือน้อยใจตรงไหน ขอโทษจริงๆ นะ
+        วันคริสต์มาสนี้เลยอยากตั้งใจทำของขวัญเล็กๆ นี้ให้
+      </p>
+      <button class="btn-primary" onclick="goToStage('stage-letter')">
+        เปิดซองจดหมาย 💌
+      </button>
+    </div>
+  </section>
+
+  <!-- Stage 3: Envelope / Confession Letter -->
+  <section id="stage-letter" class="stage">
+    <div id="envelopeWrap" class="envelope-wrap" onclick="openEnvelope()">
+      <div class="envelope-flap"></div>
+      <div class="envelope-seal">❤️</div>
+      <div class="envelope-body">
+        <p class="font-bold text-[#ff4d8d]">แตะเพื่อเปิดจดหมาย 🎄</p>
+      </div>
+    </div>
+
+    <div id="letterCard" class="glass-card hidden">
+      <div class="badge">💌 จดหมายจากใจ • Merry Christmas</div>
+      <h1 class="text-xl sm:text-2xl font-bold text-[#ff4d8d] mt-3 mb-2 leading-snug">
+        ของขวัญวันคริสต์มาสสำหรับเธอ...<br>เป็นแฟนกันนะ? 🎄💕
+      </h1>
+      <p id="statusHint" class="text-sm text-[#a67c8e] font-medium mb-6">
+        กดเลือกได้เลยน้า 💕
+      </p>
+
+      <div class="flex flex-col items-center justify-center gap-3 w-full">
+        <button id="yesBtn" onclick="handleYes()" class="btn-yes">เป็น</button>
+        <button id="noBtn" onclick="handleNo()" class="btn-no">ไม่เป็น</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const floatingBg = document.getElementById('floatingBg');
+    const icons = ['💖', '💝', '💕', '✨', '❄️', '🎄', '🎁', '🤍', '⭐'];
+    if (floatingBg) {
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('span');
+        el.className = 'float-item';
+        el.textContent = icons[i % icons.length];
+        el.style.left = (Math.random() * 100) + '%';
+        el.style.animationDuration = (8 + Math.random() * 8) + 's';
+        el.style.animationDelay = (-Math.random() * 10) + 's';
+        el.style.fontSize = (16 + Math.random() * 14) + 'px';
+        floatingBg.appendChild(el);
+      }
+    }
+
+    const heartLines = [
+      '  ***     ***  ',
+      ' *****   ***** ',
+      '******* *******',
+      '***************',
+      ' ************* ',
+      '  ***********  ',
+      '   *********   ',
+      '    *******    ',
+      '     *****     ',
+      '      ***      ',
+      '       *       '
+    ];
+    const charset = 'LOVE67*+.#@~';
+    const heartCanvas = document.getElementById('heartCanvas');
+    const introHint = document.getElementById('introHint');
+    const toApologyBtn = document.getElementById('toApologyBtn');
+
+    let revealStep = 0;
+    const heartTimer = setInterval(() => {
+      if (!heartCanvas) return;
+      revealStep++;
+      const threshold = revealStep / 18;
+      heartCanvas.textContent = heartLines.map(line =>
+        line.split('').map(ch => {
+          if (ch === ' ') return ' ';
+          if (Math.random() < threshold) return '♥';
+          return charset[Math.floor(Math.random() * charset.length)];
+        }).join('')
+      ).join('\n');
+
+      if (revealStep >= 22) {
+        clearInterval(heartTimer);
+        heartCanvas.textContent = heartLines.map(l => l.replace(/\*/g, '♥')).join('\n');
+        if (introHint) introHint.textContent = 'หัวใจพร้อมแล้วนะ ✨';
+        if (toApologyBtn) toApologyBtn.classList.remove('hidden');
+      }
+    }, 90);
+
+    function goToStage(stageId) {
+      document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(stageId);
+      if (target) target.classList.add('active');
+    }
+
+    function openEnvelope() {
+      const env = document.getElementById('envelopeWrap');
+      const card = document.getElementById('letterCard');
+      if (env) env.classList.add('open');
+      setTimeout(() => {
+        if (env) env.classList.add('hidden');
+        if (card) card.classList.remove('hidden');
+      }, 550);
+    }
+
+    let noClicks = 0;
+    function handleNo() {
+      noClicks++;
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+      const hint = document.getElementById('statusHint');
+
+      const yesScale = 1 + noClicks * 0.28;
+      const noScale = Math.max(0, 1 - noClicks * 0.28);
+
+      if (yesBtn) {
+        yesBtn.style.transform = `scale(${yesScale})`;
+        yesBtn.style.fontSize = `${16 + noClicks * 4}px`;
+      }
+
+      if (noBtn) {
+        if (noClicks >= 4 || noScale <= 0.15) {
+          noBtn.style.display = 'none';
+        } else {
+          noBtn.style.transform = `scale(${noScale})`;
+          noBtn.style.opacity = String(Math.max(0.2, 1 - noClicks * 0.25));
+        }
+      }
+
+      const hints = [
+        'ลองคิดดูอีกทีน้า 🥺',
+        'ปุ่ม "เป็น" เริ่มใหญ่ขึ้นแล้วนะ 👀',
+        'จะไม่เป็นจริงๆ หรอ เหลืออีกนิดเดียว 💕',
+        'งั้นคำตอบมีแค่อย่างเดียวแล้วนะ 🥰'
+      ];
+      if (hint) hint.textContent = hints[Math.min(noClicks - 1, hints.length - 1)];
+    }
+
+    function handleYes() {
+      const card = document.getElementById('letterCard');
+      if (!card) return;
+      card.innerHTML = `
+        <div class="badge">🎉 Merry Christmas!</div>
+        <h2 class="text-2xl font-bold text-[#ff4d8d] mt-3 mb-2">เย้! เป็นแฟนกันแล้วนะ 🎄💕</h2>
+        <p class="text-sm sm:text-base text-[#6d4c5b]">
+          ขอบคุณที่เข้ามาอยู่ในวันคริสต์มาสปีนี้และทุกๆ วันเลยนะ 💖
+        </p>
+      `;
+    }
+  </script>
+</body>
+</html>
